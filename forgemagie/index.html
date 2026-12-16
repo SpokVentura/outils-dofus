@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Calculateur de forgemagie</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a1a);--ink:light-dark(#111,#f6f6f6);--soft:light-dark(#595959,#b5b5b5);--line:light-dark(#111,#6a6a6a);--field:light-dark(#f3f3f3,#2a2a2a);--y:#ffd500}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,Arial,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+.in{max-width:1120px;margin:auto;padding:0 max(16px,4vw)}
+h1,h2,p{margin:0}h2{font-size:24px;line-height:1.1;font-weight:800}
+input,select,button{font:inherit;font-size:16px;color:inherit;min-height:44px;border-radius:4px}
+input,select{width:100%;background:var(--field);border:1px solid transparent;border-bottom:2px solid var(--line);padding:8px 10px}
+button{cursor:pointer;background:none;border:2px solid currentColor;padding:6px 14px;font-weight:700}
+button.main{background:var(--y);color:#111;border-color:var(--y)}
+:focus-visible{outline:3px solid #2b7bff;outline-offset:2px}
+label{display:block;font-size:14px;font-weight:600}small{font-size:14px;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#res{background:var(--y);color:#111;padding:24px 0 28px;transition:background .2s}
+#res.loss{background:#000;color:#fff}
+#res h1{font-size:18px;font-weight:700}
+#verdict{font-size:18px;font-weight:600;margin-top:18px}
+#big{font-size:clamp(44px,10.5vw,104px);line-height:1;font-weight:900;font-stretch:80%;letter-spacing:-.02em;white-space:nowrap}
+.bar{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;align-items:center;margin-top:10px;font-size:15px;font-weight:600}
+.track{display:flex;height:34px}.track i{display:block;height:100%;transition:width .2s}
+.a{background:#111}.b{background:repeating-linear-gradient(135deg,#111 0 5px,transparent 5px 10px);box-shadow:inset 0 0 0 2px #111}.c{background:#fff;box-shadow:inset 0 0 0 2px #111}
+.loss .a{background:#fff}.loss .b{background:repeating-linear-gradient(135deg,#fff 0 5px,transparent 5px 10px);box-shadow:inset 0 0 0 2px #fff}.loss .c{background:var(--y);box-shadow:none}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+.facts b{display:block;font-size:clamp(18px,3vw,26px);line-height:1.15}.facts span{font-size:14px}
+@media(max-width:560px){.facts{grid-template-columns:1fr 1fr}.bar{grid-template-columns:86px minmax(0,1fr)}}
+</style>
+<section id="res" aria-live="polite"><div class="in">
+<a href="../" style="color:inherit;font-size:15px">Tous les outils</a>
+<h1 style="margin-top:8px">Calculateur de forgemagie</h1>
+<p id="verdict"></p><div id="big"></div>
+<div style="margin-top:18px">
+<div class="bar"><span>Tu paies</span><div class="track"><i class="a" id="bA"></i><i class="b" id="bB"></i></div></div>
+<div class="bar"><span>Tu touches</span><div class="track"><i class="c" id="bC"></i></div></div></div>
+<div class="facts">
+<div><span>Objet (plein)</span><b id="fO"></b></div><div><span>Runes (rayé)</span><b id="fR"></b></div><div><span>Vente, taxe déduite</span><b id="fN"></b></div>
+<div><span>Marge sur la mise</span><b id="fM"></b></div><div><span>Prix de vente plancher</span><b id="fP"></b></div><div><span>Budget runes restant</span><b id="fB"></b></div></div>
+</div></section>
+
+<style>
+#form{padding-top:28px}
+#demo{margin-bottom:18px;font-size:15px}
+.f{display:grid;grid-template-columns:2fr 1fr 1fr;gap:16px}.f2{grid-template-columns:1fr 1fr 2fr;margin-top:16px;align-items:end}
+#runes{margin-top:14px}
+.r{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.1fr) 92px 168px minmax(0,1fr) 44px;gap:10px;align-items:end;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 30%,transparent)}
+.q{display:flex;gap:4px}.q button{width:44px;flex:none;padding:0;font-size:20px;line-height:1}.q input{text-align:center;padding:8px 2px}
+.t{font-weight:800;text-align:right;padding-bottom:10px}.x{padding:0;border-color:transparent;font-size:20px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+@media(max-width:760px){.f,.f2{grid-template-columns:1fr 1fr}.f>:first-child,.f2>:last-child{grid-column:1/-1}.f2>:first-child{grid-column:auto}
+.r{grid-template-columns:minmax(0,1fr) 84px 44px}.r .n{grid-column:1/3}.r .x{grid-column:3;grid-row:1}.r .p{grid-column:1}.r .l{grid-column:2/4}.r .qq{grid-column:1}.r .t{grid-column:2/4}}
+</style>
+<main id="form" class="in">
+<p id="demo"><strong>Exemple avec des prix inventés.</strong> Clique sur « Nouvel objet » pour mettre les tiens. Tu peux écrire 350k ou 1,2M.</p>
+<div class="f">
+<label for="nom">Objet<input id="nom" autocomplete="off" maxlength="80"></label>
+<label for="cout">Achat ou craft<input id="cout" autocomplete="off"></label>
+<label for="vente">Prix de vente<input id="vente" autocomplete="off"></label></div>
+<div class="f f2">
+<label for="taxe">Taxe HDV (%)<input id="taxe" inputmode="decimal" autocomplete="off"></label>
+<label for="mini">Bénéfice minimum<input id="mini" autocomplete="off"></label>
+<small>La taxe est réglée sur 2 % : vérifie-la en jeu. Le bénéfice minimum sert à calculer ton budget runes, donc le moment où t'arrêter.</small></div>
+<h2 style="margin-top:32px">Runes passées</h2>
+<small>Prix du lot à l'HDV, puis + à chaque rune tentée, réussie ou non.</small>
+<div id="runes"></div>
+<datalist id="dl"></datalist>
+<div class="acts"><button id="add">Ajouter une rune</button><button id="save" class="main">Enregistrer dans le carnet</button><button id="new">Nouvel objet</button></div>
+<p id="msg" role="status" style="margin-top:10px;min-height:24px;font-size:15px"></p>
+</main>
+
+<style>
+#book{margin-top:28px;border-top:6px solid var(--y);padding:28px 0 56px}
+#tot{display:flex;flex-wrap:wrap;gap:8px 36px;margin:14px 0 6px}#tot b{display:block;font-size:26px;line-height:1.15}#tot span{font-size:14px;color:var(--soft)}
+.o{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 30%,transparent)}
+.o strong{display:block;overflow-wrap:anywhere}.o em{font-style:normal;font-weight:800;white-space:nowrap}
+.o label{display:flex;align-items:center;gap:8px;min-height:44px}.o input{width:22px;min-height:22px;height:22px;accent-color:#ffd500}
+@media(max-width:600px){.o{grid-template-columns:auto 1fr auto}.o>div{grid-column:1/3}}
+</style>
+<section id="book"><div class="in"><h2>Carnet</h2>
+<div id="tot"></div><div id="list"></div>
+<button id="undo" hidden style="margin-top:14px">Annuler la suppression</button>
+<div class="acts"><button id="exp">Exporter</button><button id="imp">Importer</button><input type="file" id="file" accept=".json,application/json" hidden aria-label="Fichier du carnet"></div>
+<p id="bmsg" role="status"></p>
+<p id="where" style="margin-top:14px"><small id="wh">Chargement du carnet…</small></p>
+</div></section>
+
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const num=s=>{s=String(s??'').toLowerCase().replace(/\s/g,'');const m=s.match(/^([\d.,]+)(kk|k|m)k?$/);
+ if(m)return Math.round((parseFloat(m[1].replace(',','.'))||0)*(m[2]==='k'?1e3:1e6));return +s.replace(/\D/g,'')||0};
+const fmt=n=>Math.round(n).toLocaleString('fr-FR'),sg=n=>(n>0?'+':n<0?'−':'')+fmt(Math.abs(n));
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const NAMES=['Fo','Ine','Cha','Age','Vi','Sa'].flatMap(n=>['Rune '+n,'Rune Pa '+n,'Rune Ra '+n]).concat(['Rune Ini','Rune Pod','Rune Prospe','Rune So','Rune Cri','Rune Do','Rune Invo','Rune Po','Rune Ga Pa','Rune Ga Pme']);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const blank=()=>({id:null,demo:false,nom:'',cout:'',vente:'',taxe:'2',mini:'',runes:[{n:'',p:'',l:1,q:0}]});
+const demo=()=>({id:null,demo:true,nom:'Anneau à exo PA',cout:'850 000',vente:'2 400 000',taxe:'2',mini:'200 000',runes:[{n:'Rune Ga Pa',p:'9 500',l:1,q:64},{n:'Rune Ra Vi',p:'14 000',l:10,q:45},{n:'Rune Pa Sa',p:'6 000',l:10,q:30}]});
+let S=ls.get('fm-draft',null)||demo(),prices=ls.get('fm-prices',{}),items=[],gone=null;
+$('dl').innerHTML=NAMES.map(n=>`<option value="${n}">`).join('');
+
+const cost=r=>num(r.p)/(+r.l||1)*(+r.q||0);
+const calc=s=>{const t=Math.min(99,Math.max(0,parseFloat(String(s.taxe).replace(',','.'))||0))/100,o=num(s.cout),r=s.runes.reduce((a,x)=>a+cost(x),0),n=num(s.vente)*(1-t);
+ return{o,r,n,g:Math.round(n-o-r),floor:Math.ceil((o+r)/(1-t)),left:n-o-num(s.mini)-r,pct:o+r?(n-o-r)/(o+r)*100:null}};
+
+function show(){
+ const c=calc(S),max=Math.max(c.o+c.r,c.n,1),w=(e,v)=>$(e).style.width=v/max*100+'%';
+ $('res').classList.toggle('loss',c.g<0);
+ $('verdict').textContent=!num(S.vente)?'Ajoute un prix de vente':c.g<0?'À ce prix, tu perds':c.g===0?'Opération blanche':c.left<0?'Tu gagnes, mais moins que ton minimum':'À ce prix, tu gagnes';
+ $('big').innerHTML=fmt(Math.abs(c.g))+' <span style="font-size:.35em;letter-spacing:0">kamas</span>';
+ w('bA',c.o);w('bB',c.r);w('bC',c.n);
+ $('fO').textContent=fmt(c.o);$('fR').textContent=fmt(c.r);$('fN').textContent=fmt(c.n);
+ $('fM').textContent=c.pct===null?'–':sg(c.pct)+' %';$('fP').textContent=fmt(c.floor);
+ $('fB').textContent=!num(S.vente)?'–':c.left<0?'Dépassé de '+fmt(-c.left):fmt(c.left);
+ document.querySelectorAll('.r').forEach((e,i)=>e.querySelector('.t').textContent=fmt(cost(S.runes[i])));
+ $('demo').hidden=!S.demo;$('save').textContent=S.id?'Mettre à jour le carnet':'Enregistrer dans le carnet';
+ ls.set('fm-draft',S);
+}
+function rows(){
+ $('runes').innerHTML=S.runes.map((r,i)=>`<div class="r" data-i="${i}">
+<label class="n" for="n${i}">Rune<input id="n${i}" data-k="n" list="dl" maxlength="60" autocomplete="off" value="${esc(r.n)}"></label>
+<label class="p" for="p${i}">Prix du lot<input id="p${i}" data-k="p" autocomplete="off" value="${esc(r.p)}"></label>
+<label class="l" for="l${i}">Lot<select id="l${i}" data-k="l">${[1,10,100,1000].map(v=>`<option value="${v}"${v==r.l?' selected':''}>×${v}</option>`).join('')}</select></label>
+<div class="qq"><label for="q${i}">Passées</label><div class="q"><button data-d="-1" aria-label="Retirer une rune">−</button><input id="q${i}" data-k="q" inputmode="numeric" autocomplete="off" value="${esc(r.q)}"><button data-d="1" aria-label="Ajouter une rune">+</button></div></div>
+<div class="t"></div><button class="x" data-x aria-label="Supprimer cette ligne">×</button></div>`).join('');
+}
+function fill(){for(const k of['nom','cout','vente','taxe','mini'])$(k).value=S[k];rows();show()}
+for(const k of['nom','cout','vente','taxe','mini'])$(k).oninput=e=>{S[k]=e.target.value;show()};
+for(const k of['cout','vente','mini'])$(k).onchange=e=>{if(e.target.value.trim()){e.target.value=S[k]=fmt(num(e.target.value));show()}};
+$('runes').addEventListener('input',e=>{const b=e.target.closest('.r'),k=e.target.dataset.k;if(!k)return;const r=S.runes[b.dataset.i];
+ r[k]=k==='q'?num(e.target.value):k==='l'?+e.target.value:e.target.value;show()});
+$('runes').addEventListener('change',e=>{const b=e.target.closest('.r'),k=e.target.dataset.k;if(!k)return;const r=S.runes[b.dataset.i],f=s=>b.querySelector(`[data-k=${s}]`);
+ const key='$'+r.n.trim().toLowerCase();
+ if(k==='n'&&!r.p&&prices[key]){[r.p,r.l]=prices[key];f('p').value=r.p;f('l').value=r.l}
+ if(k==='p'&&r.p.trim())f('p').value=r.p=fmt(num(r.p));
+ if(k==='q')f('q').value=r.q;
+ if(r.n.trim()&&r.p&&!S.demo){prices[key]=[r.p,r.l];ls.set('fm-prices',prices)}show()});
+$('runes').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const i=+t.closest('.r').dataset.i,r=S.runes[i];
+ if('x' in t.dataset){S.runes.splice(i,1);if(!S.runes.length)S.runes=blank().runes;rows()}
+ else{r.q=Math.max(0,(+r.q||0)+ +t.dataset.d);$('q'+i).value=r.q}show()});
+$('add').onclick=()=>{S.runes.push({n:'',p:'',l:1,q:0});rows();show();$('n'+(S.runes.length-1)).focus()};
+$('new').onclick=()=>{S=blank();fill();$('msg').textContent='';$('nom').focus()};
+
+function book(){
+ items.sort((a,b)=>(b.at||0)-(a.at||0));const s=items.filter(x=>x.sold),sum=a=>a.reduce((t,x)=>t+calc(x).g,0);
+ $('tot').innerHTML=items.length?`<div><span>Gagné sur les ventes faites</span><b>${sg(sum(s))} kamas</b></div><div><span>Prévu sur ce qui reste à vendre</span><b>${sg(sum(items.filter(x=>!x.sold)))} kamas</b></div>`:'';
+ $('list').innerHTML=items.length?items.map(x=>{const g=calc(x).g;return`<div class="o" data-id="${esc(x.id)}"><div><strong>${esc(x.nom||'Objet sans nom')}</strong><small>${new Date(+x.at||0).toLocaleDateString('fr-FR')}</small></div><em class="${g<0?'neg':''}">${sg(g)}</em><label><input type="checkbox" id="s-${esc(x.id)}"${x.sold?' checked':''}>Vendu</label><button data-o>Ouvrir</button><button class="x" data-x aria-label="Supprimer du carnet">×</button></div>`}).join(''):'<p>Aucun objet pour l\'instant. Enregistre ton premier calcul et coche « Vendu » quand il part : le total se fait tout seul.</p>';
+ $('undo').hidden=!gone;
+}
+const fail=()=>{$('msg').textContent='Enregistrement impossible pour le moment. Réessaie dans un instant.'};
+async function put(x){const i=items.findIndex(y=>y.id===x.id);i<0?items.push(x):items[i]=x;ls.set('fm-items',items);book()}
+async function del(id){items=items.filter(y=>y.id!==id);ls.set('fm-items',items);book()}
+$('save').onclick=async()=>{
+ if(S.demo){$('msg').textContent='C\'est l\'exemple : clique sur « Nouvel objet » pour enregistrer un vrai calcul.';return}
+ if(!S.nom.trim()){$('msg').textContent='Donne un nom à l\'objet avant de l\'enregistrer.';$('nom').focus();return}
+ const old=items.find(x=>x.id===S.id),x={...JSON.parse(JSON.stringify(S)),id:S.id||uid(),at:old?.at||Date.now(),sold:!!old?.sold};
+ $('save').disabled=true;try{await put(x);S.id=x.id;show();$('msg').textContent='Enregistré dans le carnet.'}catch{fail()}$('save').disabled=false};
+$('list').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const x=items.find(y=>y.id===b.closest('.o').dataset.id);if(!x)return;
+ if('o' in b.dataset){const{at,sold,...d}=JSON.parse(JSON.stringify(x));S=d;fill();scrollTo(0,0)}
+ else try{await del(x.id);gone=x;if(S.id===x.id){S.id=null;show()}book()}catch{fail()}});
+$('list').addEventListener('change',async e=>{const x=items.find(y=>y.id===e.target.closest('.o').dataset.id);if(x)try{await put({...x,sold:e.target.checked})}catch{book();fail()}});
+$('undo').onclick=async()=>{const x=gone;gone=null;try{await put(x)}catch{gone=x;fail()}book()};
+
+$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(items,null,1)],{type:'application/json'}));a.download='carnet-forgemagie.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('imp').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+ try{const l=JSON.parse(await f.text());if(!Array.isArray(l)||!l.every(x=>x&&typeof x.id==='string'&&Array.isArray(x.runes)))throw 0;
+  const m=new Map(items.map(x=>[x.id,x]));l.forEach(x=>m.set(x.id,x));items=[...m.values()];ls.set('fm-items',items);book();$('bmsg').textContent='Carnet importé : '+l.length+' objet(s).'}
+ catch{$('bmsg').textContent='Ce fichier n\'est pas un carnet exporté depuis cette page.'}e.target.value=''};
+items=ls.get('fm-items',[]);$('wh').textContent='Carnet gardé dans ce navigateur uniquement. Exporte-le de temps en temps.';
+fill();book();
+}
+</script></body></html>
