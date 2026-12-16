@@ -4,7 +4,7 @@ const OUTILS = [
   {
     nom: "Calculateur de forgemagie",
     texte: "Bénéfice, prix de vente plancher et budget runes, avec un carnet de tes ventes.",
-    lien: "forgemagie/"
+    lien: "forgemagie/index.html"
   },
   {
     nom: "Comparateur de zones",
