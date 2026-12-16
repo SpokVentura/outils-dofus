@@ -5,6 +5,7 @@ Des petits outils web pour compter ses kamas et s'organiser sur Dofus. Rien n'es
 ## Outils
 
 - `forgemagie/` : bénéfice, prix de vente plancher et budget runes, avec un carnet des ventes.
+- `bijoutier/` : anneaux et amulettes classés par bénéfice. Recettes fournies par l'API ouverte [dofusdude](https://github.com/dofusdude/doduapi), prix saisis à la main.
 
 ## Modifier un outil
 
@@ -17,6 +18,6 @@ Ouvre son `index.html` sur GitHub, clique sur le crayon, modifie, puis « Commit
 
 ## Tes données
 
-Le carnet est gardé dans ton navigateur, pas sur GitHub. Utilise « Exporter » et « Importer » pour le sauvegarder ou le passer sur un autre appareil.
+Le carnet et les prix sont gardés dans ton navigateur, pas sur GitHub. Utilise « Exporter » et « Importer » pour les sauvegarder ou les passer sur un autre appareil.
 
 Projet de fan, non affilié à Ankama. Dofus est une marque d'Ankama.

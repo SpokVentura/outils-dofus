@@ -7,6 +7,11 @@ const OUTILS = [
     lien: "forgemagie/index.html"
   },
   {
+    nom: "Marché du bijoutier",
+    texte: "Les anneaux et amulettes à crafter, classés par bénéfice avec tes prix d'HDV.",
+    lien: "bijoutier/index.html"
+  },
+  {
     nom: "Comparateur de zones",
     texte: "Noter ses sessions et classer ses zones en kamas par heure."
   },

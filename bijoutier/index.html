@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Marché du bijoutier</title>
+<meta name="description" content="Classe les bijoux à crafter par bénéfice, avec les vraies recettes de Dofus et tes prix d'HDV.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a1a);--ink:light-dark(#111,#f6f6f6);--soft:light-dark(#595959,#b5b5b5);--line:light-dark(#111,#6a6a6a);--thin:light-dark(#cfcfcf,#444);--field:light-dark(#f3f3f3,#2a2a2a);--y:#ffd500}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Archivo,Arial,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+.in{max-width:1120px;margin:auto;padding:0 max(16px,4vw)}
+h1,h2,p{margin:0}h2{font-size:24px;line-height:1.1;font-weight:800}section{padding-top:30px}
+input,select,button{font:inherit;font-size:16px;color:inherit;min-height:44px;border-radius:4px}
+input,select{width:100%;background:var(--field);border:1px solid transparent;border-bottom:2px solid var(--line);padding:8px 10px}
+button{cursor:pointer;background:none;border:2px solid currentColor;padding:6px 14px;font-weight:700}button.main{background:var(--y);color:#111;border-color:var(--y)}
+button.x{border-color:transparent;font-size:20px;padding:0;width:44px}
+:focus-visible{outline:3px solid #2b7bff;outline-offset:2px}
+label{display:block;font-size:14px;font-weight:600}small{font-size:14px;color:var(--soft)}
+#top{background:var(--y);color:#111;padding:14px 0 16px}#top a{color:inherit;font-size:15px}#top h1{font-size:16px}
+#best{font-size:clamp(20px,3vw,28px);line-height:1.15;font-weight:800;margin:8px 0 6px}
+.bar{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr) auto;gap:12px;align-items:center;font-size:14px;font-weight:600;margin-top:4px}
+.bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar i{display:block;height:12px;background:#111}
+@media(max-width:560px){.bar{grid-template-columns:110px minmax(0,1fr) auto}}
+#load{padding:14px 0 0}
+#rank{display:flex;flex-direction:column;margin-top:8px}
+.j{border-bottom:1px solid var(--thin);padding:12px 0}
+.jr{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,.9fr) minmax(0,1.1fr) auto 44px;gap:12px;align-items:end}
+.jr strong{display:block;font-size:18px;line-height:1.2}.v span{display:block;font-size:14px;color:var(--soft)}.v b{display:block;font-size:18px;white-space:nowrap}
+.rec{margin:12px 0 4px;padding:4px 14px 12px;background:light-dark(#fafafa,#222)}
+.g{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 92px minmax(0,.8fr);gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--thin)}
+.g em{font-style:normal;font-weight:700;text-align:right;white-space:nowrap}
+.h{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:end;margin-top:12px;font-size:14px}.h svg{display:block;width:180px;height:40px;overflow:visible}
+@media(max-width:760px){.jr{grid-template-columns:1fr 1fr 44px}.jr .n{grid-column:1/3}.jr .x{grid-column:3;grid-row:1}.jr .s{grid-column:1}.jr .c{grid-column:2/4}.jr .b{grid-column:1}.jr .o{grid-column:2/4}
+.g{grid-template-columns:minmax(0,1fr) 84px minmax(0,.8fr)}.g .n{grid-column:1/4}}
+.f{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:12px;margin-top:12px}@media(max-width:600px){.f{grid-template-columns:1fr 1fr}.f>:first-child{grid-column:1/-1}.f>:nth-child(2){grid-column:1/-1}}
+.k{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--thin)}.k button{flex:none}.k strong,.k small{display:block}
+.a{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+footer{padding:40px 0;font-size:14px;color:var(--soft)}footer a{color:inherit}
+</style></head><body>
+<div id="top"><div class="in"><a href="../index.html">Tous les outils</a><h1>Marché du bijoutier</h1>
+<p id="best"></p><div id="bars"></div></div></div>
+<main class="in">
+<p id="load" role="status">Chargement des recettes…</p><button id="retry" hidden style="margin-top:10px">Réessayer</button>
+
+<section><h2>Mes bijoux suivis</h2><small>Classés du plus rentable au moins rentable. Écris 350k ou 1,2M si ça va plus vite.</small>
+<div id="rank"></div><p id="none" style="margin-top:12px">Rien pour l'instant. Choisis des bijoux dans « Trouver un bijou », plus bas, puis entre leurs prix.</p></section>
+
+<section id="ings" hidden><h2>Prix à relever à l'HDV</h2><small>Un ingrédient se remplit une seule fois et sert à toutes tes recettes. Ceux qui n'ont pas de prix passent devant.</small>
+<div id="ing" style="margin-top:8px"></div></section>
+
+<section><h2>Trouver un bijou</h2>
+<div class="f"><label for="q">Nom<input id="q" type="search" autocomplete="off"></label>
+<label for="ty">Type<select id="ty"><option value="">Tous</option><option>Anneau</option><option>Amulette</option></select></label>
+<label for="lo">Niveau min<input id="lo" inputmode="numeric"></label><label for="hi">Ton niveau de métier<input id="hi" inputmode="numeric"></label></div>
+<p id="cnt" style="margin-top:12px"></p><div id="cat"></div><button id="more" hidden style="margin-top:14px">En voir plus</button></section>
+
+<section><h2>Réglages et sauvegarde</h2>
+<label for="tax" style="max-width:220px;margin-top:12px">Taxe HDV (%)<input id="tax" inputmode="decimal"></label>
+<small>Réglée sur 2 % : vérifie-la en jeu. Tes prix restent dans ce navigateur.</small>
+<div class="a"><button id="exp">Exporter mes prix</button><button id="imp">Importer</button><input id="file" type="file" accept=".json,application/json" hidden aria-label="Fichier de prix"></div><p id="msg" role="status" style="margin-top:8px"></p></section>
+</main>
+<footer><div class="in"><p id="src"></p><p>Projet de fan, non affilié à Ankama. Dofus est une marque d'Ankama.</p></div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const num=s=>{s=String(s??'').toLowerCase().replace(/\s/g,'');const m=s.match(/^([\d.,]+)(kk|k|m)k?$/);
+ if(m)return Math.round((parseFloat(m[1].replace(',','.'))||0)*(m[2]==='k'?1e3:1e6));return +s.replace(/\D/g,'')||0};
+const fmt=n=>Math.round(n).toLocaleString('fr-FR'),sg=n=>(n>0?'+':n<0?'−':'')+fmt(Math.abs(n));
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const day=()=>{const d=new Date;return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const ago=d=>{const n=Math.round((new Date(day()+'T12:00')-new Date(d+'T12:00'))/864e5);return n<=0?"aujourd'hui":n===1?'hier':'il y a '+n+' jours'};
+// S.px[id] = {p: prix du lot saisi, l: taille du lot, h: [[jour, prix unitaire], …]}
+const base={follow:[],px:{},tax:'2',lo:'120',hi:'160'};
+let S={...base,...ls.get('bj-state',{})},D=ls.get('bj-data',null),J=new Map,lim=25,open=new Set;
+const save=()=>ls.set('bj-state',S);
+const unit=id=>{const x=S.px[id];return x&&String(x.p).trim()!==''?num(x.p)/(x.l||1):null};
+const tax=()=>Math.min(99,Math.max(0,parseFloat(String(S.tax).replace(',','.'))||0))/100;
+const name=id=>D?.n[id]||J.get(id)?.n||'Ingrédient '+id;
+function calc(j){let c=0,miss=0;for(const[i,q]of j.r){const u=unit(i);u===null?miss++:c+=u*q}const s=unit(j.i);
+ return{c,miss,s,g:miss||s===null?null:Math.round(s*(1-tax())-c),floor:miss?null:Math.ceil(c/(1-tax()))}}
+
+/* --- recettes : API ouverte dofusdude, gardées en mémoire jusqu'à la prochaine mise à jour du jeu --- */
+const API='https://api.dofusdu.de/dofus3/v1/',get=async u=>{const r=await fetch(API+u);if(!r.ok)throw Error(r.status);return r.json()};
+async function load(){
+ $('retry').hidden=true;if(D)ready();
+ try{
+  const v=(await get('meta/version')).version;if(D?.v===v)return;
+  $('load').hidden=false;$('load').textContent='Chargement des recettes du jeu, version '+v+'…';
+  const[a,b,r]=await Promise.all([get('fr/items/equipment/all?fields[item]=recipe&filter[type.name_id]=ring'),get('fr/items/equipment/all?fields[item]=recipe&filter[type.name_id]=amulet'),get('fr/items/resources/all')]);
+  const js=[...a.items,...b.items].filter(x=>x.recipe?.length),all=new Map([...r.items,...a.items,...b.items].map(x=>[x.ankama_id,x.name])),n={},rest=new Map;
+  for(const x of js)for(const i of x.recipe)all.has(i.item_ankama_id)?n[i.item_ankama_id]=all.get(i.item_ankama_id):rest.set(i.item_ankama_id,i.item_subtype);
+  await Promise.all([...rest].map(async([i,t])=>{try{n[i]=(await get('fr/items/'+encodeURIComponent(t)+'/'+i)).name}catch{}}));
+  D={v,n,j:js.map(x=>({i:x.ankama_id,n:x.name,l:x.level,t:x.type.name,r:x.recipe.map(i=>[i.item_ankama_id,i.quantity])}))};
+  ls.set('bj-data',D);ready();
+ }catch{if(!D){$('load').textContent="Les recettes ne répondent pas pour l'instant. Tes prix sont gardés.";$('retry').hidden=false}}
+}
+function ready(){J=new Map(D.j.map(x=>[x.i,x]));$('load').hidden=true;
+ $('src').innerHTML='Recettes : <a href="https://github.com/dofusdude/doduapi">API ouverte dofusdude</a>, version du jeu '+esc(D.v)+'. Les prix sont les tiens.';build();cat()}
+
+const px=(id,w,lot)=>`<input data-p="${id}" id="${w}p${id}" aria-label="Prix : ${esc(name(id))}" autocomplete="off" value="${esc(S.px[id]?.p)}">`+(lot?`<select data-l="${id}" id="${w}l${id}" aria-label="Taille du lot : ${esc(name(id))}">${[1,10,100,1000].map(v=>`<option value="${v}"${v==(S.px[id]?.l||1)?' selected':''}>×${v}</option>`).join('')}</select>`:'');
+function hist(id){const h=S.px[id]?.h||[];if(!h.length)return'';const last=h[h.length-1],v=h.map(x=>x[1]);let t='Prix de vente relevé '+ago(last[0])+'.';
+ if(h.length<2)return`<div class="h"><span>${t} Reviens le noter un autre jour pour voir la tendance.</span></div>`;
+ const p=v.slice(0,-1),m=p.reduce((a,b)=>a+b,0)/p.length,d=m?Math.round((last[1]/m-1)*100):0,lo=Math.min(...v),hi=Math.max(...v);
+ return`<div class="h"><svg viewBox="0 0 180 40" aria-hidden="true"><polyline fill="none" stroke="currentColor" stroke-width="2" points="${v.map((y,i)=>(i/(v.length-1)*180).toFixed(1)+','+(hi===lo?20:36-(y-lo)/(hi-lo)*32).toFixed(1)).join(' ')}"/></svg><span>${t} ${d?Math.abs(d)+' % '+(d>0?'au-dessus':'en dessous')+' de ta moyenne':'Dans ta moyenne'} (${fmt(m)}).<br>Plus bas ${fmt(lo)}, plus haut ${fmt(hi)}, sur ${h.length} relevés.</span></div>`}
+function build(){
+ const f=S.follow.map(i=>J.get(i)).filter(Boolean);$('none').hidden=!!f.length;$('ings').hidden=!f.length;
+ $('rank').innerHTML=f.map(j=>`<div class="j" data-j="${j.i}"><div class="jr"><div class="n"><strong>${esc(j.n)}</strong><small>${esc(j.t)}, niveau ${j.l}</small></div>
+<label class="s">Prix de vente${px(j.i,'s')}</label><div class="v c"><span>Coût du craft</span><b></b></div><div class="v b"><span>Bénéfice</span><b></b></div>
+<button class="o" data-o aria-expanded="${open.has(j.i)}">Recette</button><button class="x" data-x aria-label="Ne plus suivre ${esc(j.n)}">×</button></div>
+<div class="rec"${open.has(j.i)?'':' hidden'}>${j.r.map(([i,q])=>`<div class="g"><span class="n">${q} × ${esc(name(i))}</span>${px(i,'r'+j.i+'-',1)}<em data-t="${i}" data-q="${q}"></em></div>`).join('')}<p class="fl" style="margin-top:10px;font-size:15px"></p><div class="hi"></div></div></div>`).join('');
+ const use=new Map;f.forEach(j=>j.r.forEach(([i])=>use.set(i,(use.get(i)||0)+1)));
+ $('ing').innerHTML=[...use].sort((a,b)=>(unit(a[0])!==null)-(unit(b[0])!==null)||b[1]-a[1]||name(a[0]).localeCompare(name(b[0]),'fr')).map(([i,n])=>`<div class="g"><span class="n">${esc(name(i))}<br><small>${n} recette${n>1?'s':''} <span data-d="${i}"></span></small></span>${px(i,'i',1)}<em data-t="${i}" data-q="1"></em></div>`).join('');
+ show();sort();
+}
+function show(){
+ const ok=[];
+ document.querySelectorAll('.j').forEach(e=>{const j=J.get(+e.dataset.j),c=calc(j),q=s=>e.querySelector(s);
+  q('.c b').textContent=c.miss===j.r.length?'–':fmt(c.c);q('.c span').textContent=c.miss&&c.miss<j.r.length?'Coût partiel':'Coût du craft';
+  q('.b b').textContent=c.g===null?(c.miss?c.miss+' prix à entrer':'Prix de vente ?'):sg(c.g);
+  q('.b span').textContent=c.g===null?'Bénéfice':'Bénéfice'+(c.c?' ('+sg(c.g/c.c*100)+' %)':'');
+  q('.fl').textContent=c.floor===null?'':'En dessous de '+fmt(c.floor)+' kamas à la vente, tu perds.';q('.hi').innerHTML=hist(j.i);
+  if(c.g!==null)ok.push([j.n,c.g])});
+ document.querySelectorAll('[data-t]').forEach(e=>{const u=unit(+e.dataset.t);e.textContent=u===null?'':fmt(u*e.dataset.q)+(e.dataset.q==='1'?' / unité':'')});
+ document.querySelectorAll('[data-d]').forEach(e=>{const h=S.px[e.dataset.d]?.h;e.textContent=h?.length?'· relevé '+ago(h[h.length-1][0]):''});
+ ok.sort((a,b)=>b[1]-a[1]);const w=ok.filter(x=>x[1]>0).slice(0,5);
+ $('best').textContent=w.length?'À crafter : '+w[0][0]+', '+sg(w[0][1])+' kamas':ok.length?'Aucun craft rentable à ces prix':'Entre tes prix, je te dis quoi crafter';
+ $('bars').innerHTML=w.map(([n,g])=>`<div class="bar"><span>${esc(n)}</span><i style="width:${g/w[0][1]*100}%"></i><b>${sg(g)}</b></div>`).join('');
+}
+// l'ordre change en CSS : le champ en cours de saisie garde le curseur
+function sort(){[...document.querySelectorAll('.j')].map(e=>[e,calc(J.get(+e.dataset.j)).g]).sort((a,b)=>(b[1]??-1e15)-(a[1]??-1e15)).forEach(([e],i)=>e.style.order=i)}
+function cat(){
+ const q=$('q').value.trim().toLowerCase(),n=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(),lo=num(S.lo),hi=num(S.hi)||200;
+ const r=D.j.filter(j=>(!$('ty').value||j.t===$('ty').value)&&j.l>=lo&&j.l<=hi&&n(j.n).includes(n(q))).sort((a,b)=>b.l-a.l||a.n.localeCompare(b.n,'fr'));
+ $('cnt').textContent=r.length?r.length+' recette'+(r.length>1?'s':'')+' à ta portée':'Aucune recette avec ces filtres. Élargis les niveaux ou vérifie le nom.';
+ $('cat').innerHTML=r.slice(0,lim).map(j=>{const on=S.follow.includes(j.i);return`<div class="k"><div><strong>${esc(j.n)}</strong><small>${esc(j.t)}, niveau ${j.l}, ${j.r.length} ingrédient${j.r.length>1?'s':''}</small></div><button data-f="${j.i}" class="${on?'':'main'}" aria-pressed="${on}">${on?'Suivi':'Suivre'}</button></div>`}).join('');
+ $('more').hidden=r.length<=lim;
+}
+const setf=(i,on)=>{S.follow=on?[...S.follow,i]:S.follow.filter(x=>x!==i);save();build()};
+document.addEventListener('input',e=>{const t=e.target,id=t.dataset.p||t.dataset.l;if(!id)return;const x=S.px[id]??={p:'',l:1,h:[]};
+ if(t.dataset.p)x.p=t.value;else x.l=+t.value;
+ document.querySelectorAll(t.dataset.p?`[data-p="${id}"]`:`[data-l="${id}"]`).forEach(o=>{if(o!==t)o.value=t.value});show()});
+document.addEventListener('change',e=>{const t=e.target,id=t.dataset.p||t.dataset.l;if(!id)return;const x=S.px[id];if(!x)return;
+ if(String(x.p).trim()!==''){x.p=fmt(num(x.p));document.querySelectorAll(`[data-p="${id}"]`).forEach(o=>o.value=x.p);
+  x.h=(x.h||[]).filter(h=>h[0]!==day());x.h.push([day(),unit(id)]);x.h=x.h.slice(-60)}else x.h=(x.h||[]).filter(h=>h[0]!==day());
+ save();show();sort()});
+$('rank').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const r=b.closest('.j'),i=+r.dataset.j;
+ if('x' in b.dataset){setf(i,false);cat()}else{const o=open.has(i);o?open.delete(i):open.add(i);r.querySelector('.rec').hidden=o;b.setAttribute('aria-expanded',!o)}});
+$('cat').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;const i=+b.dataset.f,on=!S.follow.includes(i);setf(i,on);b.textContent=on?'Suivi':'Suivre';b.className=on?'':'main';b.setAttribute('aria-pressed',on)});
+for(const k of['lo','hi','tax']){$(k).value=S[k];$(k).oninput=e=>{S[k]=e.target.value;save();if(!D)return;if(k==='tax'){show();sort()}else{lim=25;cat()}}}
+$('q').oninput=$('ty').onchange=()=>{lim=25;if(D)cat()};$('more').onclick=()=>{lim+=25;cat()};$('retry').onclick=load;
+$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='prix-bijoutier.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('imp').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(!Array.isArray(o.follow)||!o.px||typeof o.px!=='object')throw 0;
+ S={...base,...o};save();for(const k of['lo','hi','tax'])$(k).value=S[k];if(D){build();cat()}$('msg').textContent='Prix importés.'}catch{$('msg').textContent="Ce fichier n'est pas un export de cette page."}e.target.value=''};
+show();load();
+}
+</script></body></html>
